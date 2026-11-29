@@ -1,0 +1,59 @@
+manifestVersion: 1.1
+id: wojt-amp-orb-provider
+storage:
+  dataRoot: data
+environment:
+  - name: ORB_CPUS
+    services:
+      - provider
+    default: "2"
+    note: >-
+      CPUs each orb may use. All orbs together are capped at 3 CPUs and run at a lower priority than your other apps.
+  - name: ORB_MEMORY
+    services:
+      - provider
+    default: "3g"
+    note: >-
+      Memory each orb may use, such as 3g. All orbs together are capped at 5 GB and never use swap.
+  - name: ORB_LAN_ACCESS
+    services:
+      - docker
+    default: "blocked"
+    options:
+      - blocked
+      - allowed
+    note: >-
+      "blocked" stops orbs from reaching your Umbrel, its apps, and private networks (192.168.x.x, 10.x.x.x, 172.16-31.x.x, 100.64.x.x), so they reach only the internet. "allowed" lets orbs reach devices on your home network.
+icon: https://ampcode.com/app-icon.png?v=4
+category: developer
+name: Amp Orb Provider
+version: "1.0.0"
+tagline: Run Amp orbs on your Umbrel
+description: >-
+  ⚠️ Orbs run commands chosen by Amp's agent. By default they can reach only the internet, not your home network; see the LAN access setting.
+
+
+  Amp Orb Provider turns your Umbrel into a self-hosted orb provider for Amp (ampcode.com). Each Amp thread that picks this provider gets its own container on your Umbrel, where the agent clones your repository, edits files, and runs commands.
+
+
+  To set it up, add a provider in Amp under Settings → Orbs → Add Provider, open this app, and paste the provider token. Then choose the provider under Self-Hosted in the Orb picker when you start a thread.
+
+
+  Orbs run inside the app's own Docker daemon, not Umbrel's, so they cannot touch your other apps. Paused orbs keep their files but use no CPU or memory.
+releaseNotes: ""
+
+developer: Amp
+website: https://ampcode.com/docs/orbs/self-hosted
+dependencies: []
+repo: https://ampcode.com/docs/orbs/self-hosted
+support: https://ampcode.com/docs/support/reporting-bugs
+
+port: 3267
+gallery: []
+path: ""
+
+defaultUsername: ""
+defaultPassword: ""
+
+submitter: Wojt Janowski
+submission: https://github.com/wojt-janowski/umbrel-app-store

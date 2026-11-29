@@ -1,17 +1,13 @@
-## Umbrel Community App Store Template
+# Wojt's Umbrel app store
 
-This repository is a template to create an Umbrel Community App Store. These additional app stores allow developers to distribute applications without submitting to the [Official Umbrel App Store](https://github.com/getumbrel/umbrel-apps).
+A personal [Umbrel community app store](https://github.com/getumbrel/umbrel-community-app-store).
 
-## How to use:
+To add it, open the Umbrel App Store, click ⋯ → Community App Stores, and paste
+`https://github.com/wojt-janowski/umbrel-app-store`.
 
-1. Start by clicking the "Use this template" button located above.
-2. Assign an ID and name to your app store within the `umbrel-app-store.yml` file. This file specifies two important attributes:
-    - `id` - Acts as a unique prefix for every app within your Community App Store. You must start your application's ID with your app store's ID. For instance, in this template, the app store ID is `sparkles`, and there's an app named `hello world`. Consequently, the app's ID should be: `sparkles-hello-world`.
-    - `name` - This is the name of the Community App Store displayed in the umbrelOS UI.
-3. Change the name of the `sparkles-hello-world` folder to match your app's ID. The app ID is for you to decide. For example, if your app store ID is `whistles`, and your app is named My Video Downloader, you could set its app ID to `whistles-my-video-downloader`, and rename the folder accordingly.
-4. Next, enter your app's listing details in the `whistles-my-video-downloader/umbrel-app.yml`. These are displayed in the umbrelOS UI.
-5. Include the necessary Docker services in `whistles-my-video-downloader/docker-compose.yml`.
-6. That's it! Your Community App Store, featuring your unique app, is now set up and ready to go. To use your Community App Store, you can add its GitHub url the umbrelOS user interface as shown in the following demo:
+## Apps
 
-
-https://user-images.githubusercontent.com/10330103/197889452-e5cd7e96-3233-4a09-b475-94b754adc7a3.mp4
+- **Amp Orb Provider** (`wojt-amp-orb-provider`): runs [Amp self-hosted orbs](https://ampcode.com/docs/orbs/self-hosted)
+  in the app's own Docker-in-Docker daemon. All orbs together are capped at 3 CPUs and 5 GB, and by default they
+  can reach only the internet, not your home network or the Umbrel. Developed on the `amp-orb-provider` branch of
+  [wojt-janowski/umbrel-apps](https://github.com/wojt-janowski/umbrel-apps/tree/amp-orb-provider).

@@ -1,0 +1,56 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: wojt-amp-orb-provider_provider_1
+      APP_PORT: 8080
+
+  # Orbs run in this nested Docker daemon, never in Umbrel's, so the provider
+  # cannot see or control other apps. The limits below cap all orbs together.
+  docker:
+    image: docker:28.0.4-dind@sha256:ddb0033088b4fab74881ade341a582e3c6c8021b82377703ba1a6106bd3ded44
+    privileged: true
+    network_mode: host
+    stop_grace_period: 1m
+    restart: on-failure
+    cpus: 3
+    cpu_shares: 512
+    mem_limit: 5g
+    memswap_limit: 5g
+    environment:
+      DOCKER_ENSURE_BRIDGE: "amporb0:10.34.0.1/16"
+      ORB_LAN_ACCESS: ${ORB_LAN_ACCESS:-blocked}
+    entrypoint: /entrypoint.sh
+    command: >
+      dockerd
+        --bridge amporb0
+        --data-root /data/data
+        --exec-root /data/exec
+        --host unix:///data/docker.sock
+        --group 1000
+        --iptables=false
+        --ip6tables=false
+        --pidfile /data/docker.pid
+    volumes:
+      - ${APP_DATA_DIR}/entrypoint.sh:/entrypoint.sh
+      - ${APP_DATA_DIR}/data/docker:/data
+
+  provider:
+    image: us-central1-docker.pkg.dev/amp-prod-0/amp-orb/amp-orb:latest@sha256:836286f1e6e3a8c6e3c0b0522d6c6ad06dddf42bc8405573d153a3df45b3ce7f
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    depends_on:
+      - docker
+    command: ["node", "/opt/amp-umbrel/server.mjs"]
+    environment:
+      HOME: /data/home
+      DOCKER_HOST: unix:///dind/docker.sock
+      ORB_CPUS: ${ORB_CPUS:-2}
+      ORB_MEMORY: ${ORB_MEMORY:-3g}
+    volumes:
+      - ${APP_DATA_DIR}/provider:/opt/amp-umbrel:ro
+      - ${APP_DATA_DIR}/data/provider:/data
+      - ${APP_DATA_DIR}/data/docker:/dind

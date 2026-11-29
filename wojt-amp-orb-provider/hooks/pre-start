@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_DIR="${APP_DATA_DIR:-$(readlink -f "$(dirname "${BASH_SOURCE[0]}")/..")}"
+DATA_DIR="${APP_DATA_ROOT:-${APP_DIR}/data}"
+
+# Updates copy only compose, hooks, and templates into an installed app, so
+# refresh the bind-mounted scripts from the current app-store package.
+source_dir="${SCRIPT_APP_REPO_DIR:-}"
+if [[ -n "${source_dir}" && -f "${source_dir}/entrypoint.sh" ]]
+then
+    cp -f "${source_dir}/entrypoint.sh" "${APP_DIR}/entrypoint.sh"
+    mkdir -p "${APP_DIR}/provider"
+    cp -f "${source_dir}/provider/"* "${APP_DIR}/provider/"
+fi
+chmod +x "${APP_DIR}/entrypoint.sh" "${APP_DIR}/provider/dispatch.sh"
+
+# Remove Docker-in-Docker runtime state that survives power loss and stops the
+# nested daemon from starting. Keep data/docker/data: it holds the orbs.
+rm -f "${DATA_DIR}/docker/docker.pid" "${DATA_DIR}/docker/docker.sock"
+rm -rf "${DATA_DIR}/docker/exec"
