@@ -1,0 +1,59 @@
+version: "3.7"
+
+services:
+  # TeslaMate has no login of its own, so its web app stays behind umbrelOS sign-in.
+  app_proxy:
+    environment:
+      APP_HOST: wojt-teslamate_web_1
+      APP_PORT: 4000
+
+  web:
+    image: teslamate/teslamate:4.5.0@sha256:a285b02171a789cf2af5075502d2ec9034b58a42db777a30ae86aef2d0c12af4
+    restart: on-failure
+    depends_on:
+      - database
+    cap_drop:
+      - all
+    environment:
+      ENCRYPTION_KEY: ${APP_WOJT_TESLAMATE_ENCRYPTION_KEY}
+      DATABASE_USER: teslamate
+      DATABASE_PASS: ${APP_WOJT_TESLAMATE_DB_PASSWORD}
+      DATABASE_NAME: teslamate
+      DATABASE_HOST: wojt-teslamate_database_1
+      # Publish to the Mosquitto app; Home Assistant's MQTT integration picks the car up by discovery.
+      MQTT_HOST: mosquitto_broker_1
+      MQTT_USERNAME: umbrel
+      MQTT_PASSWORD: ${APP_WOJT_TESLAMATE_MQTT_PASSWORD}
+      MQTT_HOME_ASSISTANT_DISCOVERY: "true"
+      MQTT_HOME_ASSISTANT_DISCOVERY_URL: http://${DEVICE_DOMAIN_NAME}:4010/
+      TZ: ${TZ:-Australia/Sydney}
+
+  database:
+    image: postgres:18-trixie@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1
+    restart: on-failure
+    stop_grace_period: 1m
+    user: "1000:1000"
+    environment:
+      POSTGRES_USER: teslamate
+      POSTGRES_PASSWORD: ${APP_WOJT_TESLAMATE_DB_PASSWORD}
+      POSTGRES_DB: teslamate
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql
+
+  # Grafana has its own login (admin and the password umbrelOS shows for this app).
+  grafana:
+    image: teslamate/grafana:4.5.0@sha256:598c65f4fbefaccc213d16fde5b86b5e71366bd391c00b28ff64b976e0841dde
+    restart: on-failure
+    depends_on:
+      - database
+    user: "1000:1000"
+    ports:
+      - "3036:3000"
+    environment:
+      DATABASE_USER: teslamate
+      DATABASE_PASS: ${APP_WOJT_TESLAMATE_DB_PASSWORD}
+      DATABASE_NAME: teslamate
+      DATABASE_HOST: wojt-teslamate_database_1
+      GF_SECURITY_ADMIN_PASSWORD: ${APP_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data/grafana:/var/lib/grafana

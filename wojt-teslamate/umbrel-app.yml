@@ -1,0 +1,38 @@
+manifestVersion: 1.1
+id: wojt-teslamate
+storage:
+  dataRoot: data
+environment:
+  - name: TZ
+    services:
+      - web
+    default: "Australia/Sydney"
+    note: >-
+      Time zone for TeslaMate's logs and times, such as Australia/Sydney.
+category: automation
+name: TeslaMate
+version: "4.5.0"
+tagline: Self-hosted data logger for your Tesla
+icon: https://raw.githubusercontent.com/teslamate-org/teslamate/main/website/static/img/logo.svg
+description: >-
+  TeslaMate logs your Tesla's drives, charging sessions, battery health and sleep from Tesla's API into its own database, and shows them in Grafana dashboards.
+
+
+  It publishes the car's state to the Mosquitto app, and creates its entities in Home Assistant by MQTT discovery once Home Assistant's MQTT integration is connected to Mosquitto.
+
+
+  To sign in, generate an access and refresh token with an app such as Auth app for Tesla, then paste them into TeslaMate. Dashboards are at port 3036 (user admin, password shown in umbrelOS). In TeslaMate's Settings → URLs, set the Web App and Dashboards addresses so the links between them work.
+releaseNotes: ""
+developer: TeslaMate
+website: https://docs.teslamate.org
+dependencies:
+  - mosquitto
+repo: https://github.com/teslamate-org/teslamate
+support: https://github.com/teslamate-org/teslamate/discussions
+port: 4010
+gallery: []
+path: ""
+defaultUsername: "admin"
+deterministicPassword: true
+submitter: Wojt Janowski
+submission: https://github.com/wojt-janowski/umbrel-app-store
